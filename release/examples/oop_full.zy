@@ -1,0 +1,28 @@
+trait Add { fn add(self, other: Base) -> i32; }
+trait Printable { type Item; const MAX: i32 = 5; }
+
+struct Base { pub x: i32, secret: i32 }
+impl Base {
+    pub fn get(self: Base) -> i32 { self.x }
+    fn hidden(self: Base) -> i32 { self.secret }
+    const LIMIT: i32 = 9;
+}
+impl Printable for Base { type Item = i32; const MAX: i32 = 5; }
+impl Add for Base { fn add(self: Base, other: Base) -> i32 { self.x + other.x } }
+
+class Child extends Base { y: i32 }
+impl Child { pub fn sum(self: Child) -> i32 { self.x + self.y } }
+
+fn useit<T: Printable>(value: T) -> i32 { 1 }
+
+fn main() {
+    let b = Base { x: 1, secret: 2 };
+    if b.get() == 1 { print("vis ok") } else { print("bad") }
+    if Base::LIMIT == 9 { print("const ok") } else { print("bad") }
+    let c = Child { x: 3, y: 4 };
+    if c.get() == 3 { print("inherit ok") } else { print("bad") }
+    if c.sum() == 7 { print("class ok") } else { print("bad") }
+    let sum = b + b;
+    if sum == 2 { print("op ok") } else { print("bad") }
+    if useit(b) == 1 { print("bound ok") } else { print("bad") }
+}

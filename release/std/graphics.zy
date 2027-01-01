@@ -1,0 +1,21 @@
+// Thư viện chuẩn: std/graphics.zy
+// Wrapper tiện dụng cho các built-in đồ họa Canvas.
+
+pub fn clear_screen() {
+    canvas_clear();
+}
+
+pub fn fill_rect_rgb(x: i32, y: i32, w: i32, h: i32, r: i32, g: i32, b: i32) {
+    set_color(r, g, b);
+    draw_rect(x, y, w, h);
+}
+
+pub fn fill_circle_rgb(x: i32, y: i32, radius: i32, r: i32, g: i32, b: i32) {
+    set_color(r, g, b);
+    draw_circle(x, y, radius);
+}
+
+pub fn stroke_line_rgb(x1: i32, y1: i32, x2: i32, y2: i32, r: i32, g: i32, b: i32) {
+    set_color(r, g, b);
+    draw_line(x1, y1, x2, y2);
+}

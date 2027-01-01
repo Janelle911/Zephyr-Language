@@ -1,0 +1,12 @@
+struct Counter { value: i32 }
+impl Counter {
+    fn get(self: Counter) -> i32 { self.value }
+}
+
+fn main() {
+    let base = 10;
+    let add = |x| x + base;
+    if add(5) == 15 { print("closure ok") } else { print("bad") }
+    let c = Counter { value: 7 };
+    if c.get() == 7 { print("method ok") } else { print("bad") }
+}

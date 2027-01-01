@@ -1,0 +1,40 @@
+// ============================================================================
+// File: include/https
+// Purpose: HTTPS client backed by POSIX sockets + OpenSSL
+// ============================================================================
+#pragma once
+
+#include <string>
+#include <string_view>
+
+#include "support/http_transport.hpp"
+
+namespace zephyr::net::https {
+
+/// HTTPS response value.
+struct Response {
+    unsigned int status; ///< HTTP status code (0 on transport error).
+    std::string body;    ///< Response body.
+};
+
+/// TLS-enabled HTTPS client.
+class Client {
+public:
+    /// Perform an HTTPS GET request.
+    [[nodiscard]] Response get(std::string_view url) const;
+
+    /// Perform an HTTPS POST request.
+    [[nodiscard]] Response post(std::string_view url, std::string_view body) const;
+};
+
+[[nodiscard]] inline Response Client::get(std::string_view url) const {
+    const auto raw = detail::perform_request("GET", url, {});
+    return Response{raw.status, raw.body};
+}
+
+[[nodiscard]] inline Response Client::post(std::string_view url, std::string_view body) const {
+    const auto raw = detail::perform_request("POST", url, body);
+    return Response{raw.status, raw.body};
+}
+
+} // namespace zephyr::net::https

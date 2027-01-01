@@ -1,0 +1,8 @@
+build/
+build-release/
+dist/
+*.o
+examples/hello
+examples/float
+examples/array
+examples/trait_dyn

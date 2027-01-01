@@ -1,0 +1,14 @@
+// Demo đồ họa WASM Canvas cho Zephyr
+// Biên dịch: ./build/zephyr build examples/canvas_demo.zy
+// Chạy: mở examples/runner.html và chọn examples/canvas_demo.wasm
+
+fn main() {
+    canvas_clear();
+    set_color(79, 209, 197);
+    draw_rect(40, 40, 180, 100);
+    set_color(246, 173, 85);
+    draw_circle(340, 180, 60);
+    set_color(252, 129, 129);
+    draw_line(40, 280, 600, 280);
+    print("canvas_demo ready");
+}

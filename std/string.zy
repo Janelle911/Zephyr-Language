@@ -1,0 +1,34 @@
+// Thư viện chuẩn: std/string.zy
+// Wrapper tiện dụng cho các hàm chuỗi.
+
+pub fn is_empty(s: string) -> bool {
+    len(s) == 0
+}
+
+pub fn has(s: string, sub: string) -> bool {
+    contains(s, sub)
+}
+
+pub fn starts(s: string, prefix: string) -> bool {
+    starts_with(s, prefix)
+}
+
+pub fn ends(s: string, suffix: string) -> bool {
+    ends_with(s, suffix)
+}
+
+pub fn join2(a: string, b: string) -> string {
+    concat(a, b)
+}
+
+pub fn upper_str(s: string) -> string {
+    upper(s)
+}
+
+pub fn lower_str(s: string) -> string {
+    lower(s)
+}
+
+pub fn trim_str(s: string) -> string {
+    trim(s)
+}

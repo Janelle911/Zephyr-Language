@@ -1,0 +1,35 @@
+// Thư viện chuẩn: std/vec2.zy
+// Vector 2D cơ bản cho game và đồ họa.
+
+pub struct Vec2 {
+    pub x: f64,
+    pub y: f64,
+}
+
+pub fn vec2(x: f64, y: f64) -> Vec2 {
+    Vec2 { x: x, y: y }
+}
+
+pub fn zero() -> Vec2 {
+    Vec2 { x: 0.0, y: 0.0 }
+}
+
+pub fn add(a: Vec2, b: Vec2) -> Vec2 {
+    Vec2 { x: a.x + b.x, y: a.y + b.y }
+}
+
+pub fn sub(a: Vec2, b: Vec2) -> Vec2 {
+    Vec2 { x: a.x - b.x, y: a.y - b.y }
+}
+
+pub fn scale(v: Vec2, s: f64) -> Vec2 {
+    Vec2 { x: v.x * s, y: v.y * s }
+}
+
+pub fn dot(a: Vec2, b: Vec2) -> f64 {
+    a.x * b.x + a.y * b.y
+}
+
+pub fn len_sq(v: Vec2) -> f64 {
+    v.x * v.x + v.y * v.y
+}

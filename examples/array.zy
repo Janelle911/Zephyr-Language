@@ -1,0 +1,6 @@
+fn main() {
+    let values = [10, 20, 30];
+    values[1] = 42;
+    if values[1] == 42 { print("index write ok") } else { print("bad") }
+    if -values[0] == -10 { print("unary ok") } else { print("bad") }
+}

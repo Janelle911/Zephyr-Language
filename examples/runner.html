@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zephyr WASM Canvas Runner</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0e1116;
+      color: #e6e8ee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+    input[type="file"], button {
+      background: #1f2430;
+      color: #e6e8ee;
+      border: 1px solid #32394a;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: #2a3142; }
+    canvas {
+      background: #0a0c10;
+      border: 1px solid #32394a;
+      border-radius: 8px;
+      max-width: 100%;
+      touch-action: none;
+    }
+    .status { font-size: 12px; color: #9aa4b2; }
+    pre {
+      width: 100%;
+      max-width: 640px;
+      background: #171a22;
+      border: 1px solid #2a3040;
+      border-radius: 6px;
+      padding: 10px;
+      margin: 0;
+      font-size: 12px;
+      white-space: pre-wrap;
+      min-height: 60px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Zephyr WASM Canvas Runner</h1>
+  <div class="controls">
+    <input type="file" id="wasmFile" accept=".wasm" />
+    <button id="runBtn">Run main()</button>
+    <button id="loopBtn">Start Loop</button>
+    <button id="clearBtn">Clear</button>
+  </div>
+  <canvas id="screen" width="640" height="360"></canvas>
+  <div class="status" id="status">Pointer: (0, 0) | FPS: 0</div>
+  <pre id="log">Chọn file .wasm (tạo bởi: zephyr wasm file.zy) rồi nhấn Run main().</pre>
+
+  <script>
+    const canvas = document.getElementById("screen");
+    const ctx = canvas.getContext("2d");
+    const logEl = document.getElementById("log");
+    const statusEl = document.getElementById("status");
+    const fileInput = document.getElementById("wasmFile");
+    const runBtn = document.getElementById("runBtn");
+    const loopBtn = document.getElementById("loopBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let currentColor = "#4fd1c5";
+    let wasmInstance = null;
+    let rafId = null;
+    let pointerX = 0, pointerY = 0;
+    let lastTime = performance.now();
+
+    function log(msg) {
+      logEl.textContent += (logEl.textContent ? "\n" : "") + msg;
+    }
+
+    function updateStatus(fps) {
+      statusEl.textContent = `Pointer: (${pointerX}, ${pointerY}) | FPS: ${fps}`;
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerX = Math.round(((e.clientX - rect.left) / rect.width) * canvas.width);
+      pointerY = Math.round(((e.clientY - rect.top) / rect.height) * canvas.height);
+      updateStatus(rafId ? Math.round(1000 / Math.max(1, performance.now() - lastTime)) : 0);
+    });
+
+    const imports = {
+      env: {
+        print: (val) => {
+          log(`[zephyr] ${val}`);
+          return 0n;
+        },
+        canvas_clear: () => {
+          ctx.fillStyle = "#0a0c10";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        },
+        set_color: (r, g, b) => {
+          currentColor = `rgb(${Number(r)}, ${Number(g)}, ${Number(b)})`;
+          ctx.fillStyle = currentColor;
+          ctx.strokeStyle = currentColor;
+        },
+        draw_rect: (x, y, w, h) => {
+          ctx.fillStyle = currentColor;
+          ctx.fillRect(Number(x), Number(y), Number(w), Number(h));
+        },
+        draw_circle: (x, y, r) => {
+          ctx.fillStyle = currentColor;
+          ctx.beginPath();
+          ctx.arc(Number(x), Number(y), Number(r), 0, Math.PI * 2);
+          ctx.fill();
+        },
+        draw_line: (x1, y1, x2, y2) => {
+          ctx.strokeStyle = currentColor;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(Number(x1), Number(y1));
+          ctx.lineTo(Number(x2), Number(y2));
+          ctx.stroke();
+        },
+      },
+    };
+
+    function runMain() {
+      if (!wasmInstance || typeof wasmInstance.exports.main !== "function") return;
+      wasmInstance.exports.main();
+    }
+
+    function frame(now) {
+      const dt = Math.max(1, now - lastTime);
+      lastTime = now;
+      runMain();
+      updateStatus(Math.round(1000 / dt));
+      rafId = requestAnimationFrame(frame);
+    }
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      logEl.textContent = `Đang nạp ${file.name}...`;
+      try {
+        const bytes = await file.arrayBuffer();
+        const { instance } = await WebAssembly.instantiate(bytes, imports);
+        wasmInstance = instance;
+        log(`Nạp thành công! Exports: ${Object.keys(instance.exports).join(", ")}`);
+      } catch (err) {
+        log(`Lỗi nạp WASM: ${err.message}`);
+      }
+    });
+
+    runBtn.addEventListener("click", () => {
+      if (!wasmInstance) return log("Chưa nạp file .wasm nào.");
+      try {
+        runMain();
+        log("Đã chạy main().");
+      } catch (err) {
+        log(`Lỗi chạy main(): ${err.message}`);
+      }
+    });
+
+    loopBtn.addEventListener("click", () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+        loopBtn.textContent = "Start Loop";
+        updateStatus(0);
+      } else if (wasmInstance) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(frame);
+        loopBtn.textContent = "Stop Loop";
+      } else {
+        log("Chưa nạp file .wasm nào.");
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      imports.env.canvas_clear();
+      logEl.textContent = "";
+    });
+  </script>
+</body>
+</html>

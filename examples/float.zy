@@ -1,0 +1,7 @@
+fn main() {
+    let a = 1.5;
+    let b = 2.5;
+    if a + b == 4.0 { print("float ok") } else { print("bad") }
+    let n = 3.9 as i32;
+    if n == 3 { print("cast ok") } else { print("bad") }
+}

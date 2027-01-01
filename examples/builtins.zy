@@ -1,0 +1,9 @@
+fn main() {
+    let s = upper(concat("he", "llo"));
+    if contains(s, "HELLO") { print("string ok") } else { print("bad") }
+    if sqrt(9.0) == 3.0 { print("math ok") } else { print("bad") }
+    let a = array_push([1, 2], 3);
+    if array_len(a) == 3 { print("array ok") } else { print("bad") }
+    let m = map_put(map_new(), 7, 42);
+    if map_get(m, 7) == 42 { print("map ok") } else { print("bad") }
+}

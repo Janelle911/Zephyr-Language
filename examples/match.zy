@@ -1,0 +1,8 @@
+fn main() {
+    let value = 1;
+    let label = match value {
+        0 => "zero",
+        _ => "other",
+    };
+    print(label);
+}

@@ -1,0 +1,22 @@
+// Thư viện chuẩn: std/map.zy
+// Wrapper cơ bản cho Map.
+
+pub fn new_map() -> Map {
+    map_new()
+}
+
+pub fn size(m: Map) -> i32 {
+    map_len(m)
+}
+
+pub fn has(m: Map, key: i32) -> bool {
+    map_contains(m, key)
+}
+
+pub fn get(m: Map, key: i32) -> i32 {
+    map_get(m, key)
+}
+
+pub fn put(m: Map, key: i32, value: i32) -> Map {
+    map_put(m, key, value)
+}

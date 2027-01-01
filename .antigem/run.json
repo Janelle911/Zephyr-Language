@@ -1,0 +1,12 @@
+{
+    "version": "1.0",
+    "configurations": [
+        {
+            "name": "zephyr",
+            "type": "terminal",
+            "command": "./build/zephyr run \"${file}\"",
+            "cwd": "${workspaceFolder}",
+            "isDefault": false
+        }
+    ]
+}

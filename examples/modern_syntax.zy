@@ -1,0 +1,12 @@
+enum Opt { Some(i32), None }
+
+fn main() {
+    let x = Opt::Some(7);
+    if let Some(v) = x {
+        if v == 7 { print("iflet ok") } else { print("bad") }
+    }
+    for value in [1, 2, 3] {
+        if value == 3 { print("for-array ok") }
+    }
+    if false && (1 == 1) { print("bad") } else { print("short ok") }
+}
