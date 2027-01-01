@@ -1,4 +1,5 @@
 #!/bin/sh
-DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT="$(readlink -f "$0" 2>/dev/null || echo "$0")"
+DIR="$(cd "$(dirname "$SCRIPT")" && pwd)"
 export LD_LIBRARY_PATH="$DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$DIR/zephyr.bin" "$@"
